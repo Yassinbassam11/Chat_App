@@ -31,14 +31,16 @@ class MessageBubble extends StatelessWidget {
             context: context,
             builder: (context) {
               return AlertDialog.adaptive(
-                title: Text('Delete Message'),
-                content: Text('Are you sure you want to delete this message?'),
+                title: const Text('Delete Message'),
+                content: const Text(
+                  'Are you sure you want to delete this message?',
+                ),
                 actions: [
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: Text('Cancel'),
+                    child: const Text('Cancel'),
                   ),
                   TextButton(
                     onPressed: () async {
@@ -60,7 +62,7 @@ class MessageBubble extends StatelessWidget {
                         );
                       }
                     },
-                    child: Text('Delete'),
+                    child: const Text('Delete'),
                   ),
                 ],
               );
@@ -71,38 +73,78 @@ class MessageBubble extends StatelessWidget {
       child: Align(
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 2.0),
           child: Column(
             crossAxisAlignment: isMe
                 ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
             children: [
-              Text(
-                message.senderName,
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, right: 4, bottom: 2),
+                child: Text(
+                  message.senderName,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isMe
+                        ? const Color(0xFF6C63FF)
+                        : const Color(0xFF00BFA6),
+                    fontSize: 13,
+                  ),
+                ),
               ),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 18,
+                ),
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.8,
+                  maxWidth: MediaQuery.of(context).size.width * 0.75,
                 ),
                 decoration: BoxDecoration(
-                  color: isMe ? Colors.blueAccent : Colors.grey[600],
+                  gradient: isMe
+                      ? const LinearGradient(
+                          colors: [Color(0xFF6C63FF), Color(0xFF00BFA6)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        )
+                      : const LinearGradient(
+                          colors: [Color(0xFFE0EAFC), Color(0xFFF7F8FA)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                    bottomLeft: isMe ? Radius.circular(12) : Radius.circular(0),
+                    topLeft: const Radius.circular(18),
+                    topRight: const Radius.circular(18),
+                    bottomLeft: isMe
+                        ? const Radius.circular(18)
+                        : const Radius.circular(4),
                     bottomRight: isMe
-                        ? Radius.circular(0)
-                        : Radius.circular(12),
+                        ? const Radius.circular(4)
+                        : const Radius.circular(18),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Text(
                   message.message,
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(
+                    color: isMe ? Colors.white : const Color(0xFF22223B),
+                    fontSize: 16,
+                  ),
                 ),
               ),
-              Text(timeago.format(message.timestamp)),
+              Padding(
+                padding: const EdgeInsets.only(left: 6, right: 6, top: 2),
+                child: Text(
+                  timeago.format(message.timestamp),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 11),
+                ),
+              ),
             ],
           ),
         ),

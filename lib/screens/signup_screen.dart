@@ -2,6 +2,10 @@ import 'package:chat_app/services/auth_service.dart';
 import 'package:chat_app/widgets/custom_textfield.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:chat_app/widgets/custom_app_bar.dart';
+import 'package:chat_app/widgets/custom_button.dart';
+import 'package:provider/provider.dart';
+import 'package:chat_app/view_model/theme_provider.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -21,12 +25,25 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Sign Up',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
+      appBar: CustomAppBar(
+        title: 'Sign Up',
+        actions: [
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return IconButton(
+                icon: Icon(
+                  themeProvider.themeMode == ThemeMode.dark
+                      ? Icons.dark_mode
+                      : Icons.light_mode,
+                ),
+                onPressed: () {
+                  themeProvider.toggleTheme();
+                },
+                tooltip: 'Toggle Dark Mode',
+              );
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -41,30 +58,25 @@ class _SignupScreenState extends State<SignupScreen> {
                     children: [
                       Text(
                         'Create Account',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Text(
                         "Sign up to get started with our chat app",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w300,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
-                  SizedBox(height: 50),
+                  const SizedBox(height: 50),
                   CustomTextfield(
                     controller: usernameController,
                     labelText: "Username",
-                    prefixIcon: Icon(Icons.person),
+                    prefixIcon: const Icon(Icons.person),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Username cannot be empty';
@@ -72,28 +84,26 @@ class _SignupScreenState extends State<SignupScreen> {
                       return null;
                     },
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   CustomTextfield(
                     controller: emailController,
                     labelText: 'Email',
-                    prefixIcon: Icon(Icons.email),
+                    prefixIcon: const Icon(Icons.email),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Email cannot be empty';
                       }
-                      // Simple email validation
                       if (!value.contains('@') || !value.contains('.')) {
                         return 'Please enter a valid email address';
                       }
-                      // Add more email validation if needed
                       return null;
                     },
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   CustomTextfield(
                     controller: passwordController,
                     labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock),
+                    prefixIcon: const Icon(Icons.lock),
                     obscureText: true,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -105,11 +115,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       return null;
                     },
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   CustomTextfield(
                     controller: confirmPasswordController,
                     labelText: 'Confirm Password',
-                    prefixIcon: Icon(Icons.lock),
+                    prefixIcon: const Icon(Icons.lock),
                     obscureText: true,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -124,74 +134,45 @@ class _SignupScreenState extends State<SignupScreen> {
                       return null;
                     },
                   ),
-                  SizedBox(height: 40),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.0),
-                            ),
-                          ),
-                          onPressed: () async {
-                            // Handle sign up
-                            if (formKey.currentState!.validate()) {
-                              // Process sign up
-                              try {
-                                await AuthService.signUp(
-                                  usernameController.text,
-                                  emailController.text,
-                                  passwordController.text,
-                                );
-                                await AuthService.sendVerificationEmail();
-                                Navigator.pushNamedAndRemoveUntil(
-                                  context,
-                                  '/verify',
-                                  (route) => false,
-                                );
-                                // Optionally, navigate to another screen or show success message
-                              } catch (e) {
-                                // Handle sign up error
-                                print('Sign up failed: $e');
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Sign up failed: $e')),
-                                );
-                              }
-                            }
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                            child: Text(
-                              "Sign Up",
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 40),
+                  CustomButton(
+                    text: "Sign Up",
+                    onPressed: () async {
+                      if (formKey.currentState!.validate()) {
+                        try {
+                          await AuthService.signUp(
+                            usernameController.text,
+                            emailController.text,
+                            passwordController.text,
+                          );
+                          await AuthService.sendVerificationEmail();
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/verify',
+                            (route) => false,
+                          );
+                        } catch (e) {
+                          print('Sign up failed: $e');
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Sign up failed: $e')),
+                          );
+                        }
+                      }
+                    },
                   ),
-                  SizedBox(height: 40),
+                  const SizedBox(height: 40),
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(
+                        const TextSpan(
                           text: "Already have an account? ",
-                          style: TextStyle(
-                            // fontSize: 16,
-                            fontWeight: FontWeight.w300,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.w300),
                         ),
                         TextSpan(
                           text: "Sign In",
-                          style: TextStyle(color: Colors.blue),
+                          style: const TextStyle(color: Colors.blue),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
-                              // TODO: Navigate to sign up screen
                               Navigator.pushNamedAndRemoveUntil(
                                 context,
                                 '/signin',
