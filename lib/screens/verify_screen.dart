@@ -32,7 +32,6 @@ class _VerifyScreenState extends State<VerifyScreen> {
   void _startVerificationTimer() {
     _verificationTimer = Timer.periodic(Duration(seconds: 3), (timer) async {
       // Check if the email is verified
-      print("checking verify");
       await AuthService.checkEmailVerification(context);
     });
   }

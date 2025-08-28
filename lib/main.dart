@@ -1,7 +1,7 @@
 // import 'package:chatapp/screens/signin_screen.dart';
 
 import 'package:chat_app/models/user_model.dart';
-import 'package:chat_app/screens/chat_screen.dart';
+import 'package:chat_app/screens/globalChat_screen.dart';
 import 'package:chat_app/screens/forget_password_screen.dart';
 import 'package:chat_app/screens/private_chat_screen.dart';
 import 'package:chat_app/screens/signin_screen.dart';
@@ -15,10 +15,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-ViewModel viewModel = ViewModel();
+late ViewModel viewModel;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  viewModel = ViewModel();
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
@@ -166,7 +167,7 @@ class MainApp extends StatelessWidget {
       routes: {
         '/signin': (context) => SigninScreen(),
         '/signup': (context) => SignupScreen(),
-        '/chat': (context) => ChatScreen(),
+        '/chat': (context) => GlobalChatScreen(),
         '/verify': (context) => VerifyScreen(),
         '/forgot_password': (context) => ForgotPasswordScreen(),
         '/users': (context) => UsersListScreen(),

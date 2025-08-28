@@ -14,4 +14,7 @@ class ViewModel {
       print(event);
     });
   }
+  static Future<void> refresh() async {
+    await Future.delayed(const Duration(seconds: 2));
+  }
 }

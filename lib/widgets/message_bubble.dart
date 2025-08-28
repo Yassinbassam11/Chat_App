@@ -20,9 +20,6 @@ class MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     // Current user may be null during app startup; guard against that.
     final currentUid = FirebaseAuth.instance.currentUser?.uid;
-    print(
-      'MessageBubble Debug: senderId = \\"${message.senderId}\\", currentUser.uid = \\"$currentUid\\"',
-    );
     bool isMe = message.senderId == currentUid;
     return GestureDetector(
       onLongPress: () {
